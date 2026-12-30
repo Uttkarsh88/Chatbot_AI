@@ -112,57 +112,42 @@ h1 {
 }
 
 
-/* Markdown headings */
-.message.bot h1,
-.message.bot h2,
-.message.bot h3 {
-    margin: 12px 0 8px;
-    color: #252545;
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 16px;
+    background: #f0f0f5;
+    border-radius: 12px;
+    width: fit-content;
+    margin: 10px 0;
 }
 
-/* Paragraphs */
-.message.bot p {
-    margin: 8px 0;
-    line-height: 1.6;
+.typing-indicator span {
+    width: 7px;
+    height: 7px;
+    background: #666;
+    border-radius: 50%;
+    animation: typing 1.2s infinite ease-in-out;
 }
 
-/* Lists */
-.message.bot ul,
-.message.bot ol {
-    margin: 8px 0;
-    padding-left: 24px;
+.typing-indicator span:nth-child(2) {
+    animation-delay: 0.2s;
 }
 
-.message.bot li {
-    margin-bottom: 5px;
+.typing-indicator span:nth-child(3) {
+    animation-delay: 0.4s;
 }
 
-/* Inline code */
-.message.bot code {
-    background: #e1e1e9;
-    padding: 2px 5px;
-    border-radius: 4px;
-    font-family: monospace;
-}
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
 
-/* Code blocks */
-.message.bot pre {
-    background: #20212b;
-    color: #f5f5f5;
-    padding: 12px;
-    border-radius: 8px;
-    overflow-x: auto;
+    30% {
+        transform: translateY(-6px);
+        opacity: 1;
+    }
 }
-
-.message.bot pre code {
-    background: transparent;
-    color: inherit;
-    padding: 0;
-}
-
-/* Links */
-.message.bot a {
-    color: #5145cd;
-    text-decoration: underline;
-}
-
