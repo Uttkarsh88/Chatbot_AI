@@ -4,36 +4,58 @@ const router = express.Router();
 
 router.post("/chat", async (req, res) => {
     try {
-        const userMessage = req.body.message;
+        const messages = req.body.messages;
 
-        // Check whether the message is empty
-        if (typeof userMessage !== "string" || !userMessage.trim()) {
+        // Validate conversation history
+        if (!Array.isArray(messages) || messages.length === 0) {
             return res.status(400).json({
-                error: "Message cannot be empty"
+                error: "Conversation history is empty."
             });
         }
 
-        // Send the message to Ollama
-        const response = await fetch("http://localhost:11434/api/chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: "llama3.2:1b",
-                messages: [
-                    {
-                        role: "system",
-                        content: "You are a helpful and friendly AI chatbot. Give clear and useful answers."
-                    },
-                    {
-                        role: "user",
-                        content: userMessage
-                    }
-                ],
-                stream: false
-            })
-        });
+        // Only allow user and assistant messages
+        const validMessages = messages
+            .filter(msg =>
+                msg &&
+                ["user", "assistant"].includes(msg.role) &&
+                typeof msg.content === "string" &&
+                msg.content.trim()
+            )
+            .slice(-10);
+
+        if (validMessages.length === 0) {
+            return res.status(400).json({
+                error: "No valid messages received."
+            });
+        }
+
+        //<<+++++++++++++++++++++++++++++++++  Send conversation history to Ollama  ++++++++++++++++++++++++++++++++++>>
+        const response = await fetch(
+            "http://localhost:11434/api/chat",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    model: "llama3.2:1b",
+
+                    messages: [
+                        {
+                            role: "system",
+                            content: "You are a helpful and friendly AI chatbot. Remember the conversation context and give clear, relevant answers."
+                        },
+                        ...validMessages
+                    ],
+
+                    stream: false
+                })
+            }
+        );
+        console.timeEnd("Ollama response time");
+        
 
         if (!response.ok) {
             throw new Error("Ollama API request failed");
@@ -41,16 +63,20 @@ router.post("/chat", async (req, res) => {
 
         const data = await response.json();
 
-        // Send AI response back to frontend
+        console.log("Input tokens:", data.prompt_eval_count);
+        console.log("Output tokens:", data.eval_count);
+
         res.json({
-            reply: data.message.content
+            reply: data.message.content,
+            inputTokens: data.prompt_eval_count,
+            outputTokens: data.eval_count
         });
 
     } catch (error) {
         console.error("Chat Error:", error);
 
         res.status(500).json({
-            error: "Unable to generate a response. Check whether Ollama is running."
+            error: "Unable to generate a response."
         });
     }
 });
