@@ -1,72 +1,97 @@
 
-// Get HTML elements
 const chatBox = document.getElementById("chat-box");
 const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 
-// Function to display messages
-function addMessage(message, sender) {
+// Function to display messages in the chatbox
 
+function addMessage(message, sender) {
     const messageDiv = document.createElement("div");
 
     messageDiv.classList.add("message", sender);
 
-    messageDiv.textContent = message;
+    if (sender === "bot") {
+        // Convert Markdown into HTML
+        const html = marked.parse(message);
+
+        // Sanitize HTML before displaying it
+        messageDiv.innerHTML = DOMPurify.sanitize(html);
+    } else {
+        // Keep user messages as plain text
+        messageDiv.textContent = message;
+    }
 
     chatBox.appendChild(messageDiv);
 
-    // Automatically scroll to latest message
+    // Scroll to the latest message
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-// Function to send message
-function sendMessage() {
+
+// Function to send messages to the backend
+async function sendMessage() {
 
     const message = userInput.value.trim();
 
-    // Prevent empty messages
-    if (message === "") {
-        return;
-    }
+    // Don't send empty messages
+    if (message === "") return;
 
-    // Display user message
+    // Display user's message
     addMessage(message, "user");
 
     // Clear input field
     userInput.value = "";
 
-    // Temporary demo response
-    setTimeout(() => {
+    // Prevent multiple requests while waiting
+    sendBtn.disabled = true;
 
-    let response;
+    try {
 
-    const lowerMessage = message.toLowerCase();
+        // Send request to Express backend
+        const response = await fetch("/api/chat", {
+            method: "POST",
 
-    if (lowerMessage.includes("hello") || lowerMessage.includes("hi") || lowerMessage.includes("hey")) {
-        response = "Hello! How can I help you?";
-    }
-    else if (lowerMessage.includes("name")) {
-        response = "I'm your personal chatbot!";
-    }
-    else if (lowerMessage.includes("javascript")) {
-        response = "JavaScript is a programming language used to build interactive websites.";
-    }
-    else if (lowerMessage.includes("how are you")) {
-        response = "I'm doing great! Thanks for asking.What about you?";
-    }
-    else {
-        response = "Sorry can't answer :( ";
-    }
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-    addMessage(response, "bot");
+            body: JSON.stringify({
+                message: message
+            })
+        });
 
-}, 500);
+        const data = await response.json();
+
+        // Check for errors
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong");
+        }
+
+        // Display AI response
+        addMessage(data.reply, "bot");
+
+    } catch (error) {
+
+        console.error("Error:", error);
+
+        addMessage(
+            "Sorry, I couldn't generate a response. Please try again.",
+            "bot"
+        );
+
+    } finally {
+
+        // Enable button again
+        sendBtn.disabled = false;
+
+        userInput.focus();
+    }
 }
 
-// Send button event
+// Send message when button is clicked
 sendBtn.addEventListener("click", sendMessage);
 
-// Send message using Enter key
+// Send message when Enter is pressed
 userInput.addEventListener("keydown", function(event) {
 
     if (event.key === "Enter") {
