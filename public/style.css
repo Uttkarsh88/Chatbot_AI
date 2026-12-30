@@ -110,3 +110,59 @@ h1 {
 #send-btn:hover {
     background-color: #3939ad;
 }
+
+
+/* Markdown headings */
+.message.bot h1,
+.message.bot h2,
+.message.bot h3 {
+    margin: 12px 0 8px;
+    color: #252545;
+}
+
+/* Paragraphs */
+.message.bot p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+/* Lists */
+.message.bot ul,
+.message.bot ol {
+    margin: 8px 0;
+    padding-left: 24px;
+}
+
+.message.bot li {
+    margin-bottom: 5px;
+}
+
+/* Inline code */
+.message.bot code {
+    background: #e1e1e9;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+/* Code blocks */
+.message.bot pre {
+    background: #20212b;
+    color: #f5f5f5;
+    padding: 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.message.bot pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+/* Links */
+.message.bot a {
+    color: #5145cd;
+    text-decoration: underline;
+}
+
