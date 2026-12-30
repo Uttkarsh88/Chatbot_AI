@@ -3,8 +3,9 @@ const chatBox = document.getElementById("chat-box");
 const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 
-// Function to display messages in the chatbox
+let conversationHistory = []; // This array will store the messages exchanged during the current conversation.
 
+//<<---------------------------- Function to display messages in the chatbox------------------------------------>>
 function addMessage(message, sender) {
     const messageDiv = document.createElement("div");
 
@@ -27,66 +28,99 @@ function addMessage(message, sender) {
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+//<<------------------------- add and shows typing indicator(creates three animated dots)------------------------>>
+function showTypingIndicator() {
+    const indicator = document.createElement("div");
 
-// Function to send messages to the backend
+    indicator.classList.add("typing-indicator");
+    indicator.id = "typing-indicator";
+
+    indicator.innerHTML = `
+        <span></span>
+        <span></span>
+        <span></span>
+    `;
+
+    chatBox.appendChild(indicator);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+//<<------------------------- removes typing indicators when the AI finishes responding-------------------------->>
+function removeTypingIndicator() {
+    const indicator = document.getElementById("typing-indicator");
+
+    if (indicator) {
+        indicator.remove();
+    }
+}
+
+
+
+//<<---------------------------- Function to send messages to the backend----------------------------------------->>
 async function sendMessage() {
-
     const message = userInput.value.trim();
 
-    // Don't send empty messages
     if (message === "") return;
 
     // Display user's message
     addMessage(message, "user");
 
-    // Clear input field
-    userInput.value = "";
+    // Save user's message in conversation history
+    conversationHistory.push({
+        role: "user",
+        content: message
+    });
 
-    // Prevent multiple requests while waiting
+    userInput.value = "";
     sendBtn.disabled = true;
 
     try {
+        showTypingIndicator(); //shows typing animated indicator dots...
 
-        // Send request to Express backend
         const response = await fetch("/api/chat", {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
 
             body: JSON.stringify({
-                message: message
+                messages: conversationHistory
             })
         });
 
         const data = await response.json();
 
-        // Check for errors
         if (!response.ok) {
-            throw new Error(data.error || "Something went wrong");
+            throw new Error(data.error || "Request failed");
         }
 
         // Display AI response
         addMessage(data.reply, "bot");
 
-    } catch (error) {
+        // Save AI response in conversation history
+        conversationHistory.push({
+            role: "assistant",
+            content: data.reply
+        });
 
+    } catch (error) {
         console.error("Error:", error);
 
+        // Remove failed user message from history
+        conversationHistory.pop();
+
         addMessage(
-            "Sorry, I couldn't generate a response. Please try again.",
+            "Sorry, something went wrong. Please try again.",
             "bot"
         );
 
     } finally {
-
-        // Enable button again
+        removeTypingIndicator(); //removes typing animated dots ...
         sendBtn.disabled = false;
-
         userInput.focus();
     }
 }
+
 
 // Send message when button is clicked
 sendBtn.addEventListener("click", sendMessage);
