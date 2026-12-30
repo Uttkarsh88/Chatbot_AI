@@ -18,6 +18,52 @@ Our goal is to understand how modern chatbot applications work, improve our prog
 - 🔧 Backend integration using Node.js and Express
 - 🚀 Continuous development and improvements
 
+
+## Prerequisites
+
+Before running this project, make sure you have installed:
+
+- [Node.js](https://nodejs.org/)
+- [Ollama](https://ollama.com/)
+- Git
+
+## AI Model Setup
+
+This project uses **Llama 3.2 (1B)** through Ollama to generate AI responses.
+
+Ollama and the AI model are not included in this GitHub repository. Each developer must install them separately.
+
+1. Download and install Ollama from https://ollama.com/
+2. Open your terminal and download the required model:
+
+   ```bash
+   ollama pull llama3.2:1b
+   ```
+
+3. Make sure Ollama is running in the background.
+
+## Run the Project
+
+Install project dependencies:
+
+```bash
+npm install
+```
+
+Start the Express server:
+
+```bash
+node server.js
+```
+
+Open your browser and visit:
+
+```text
+http://localhost:3000
+```
+
+**Note:** Ollama must be running locally for the AI chatbot to generate responses.
+
 ## 🛠️ Technologies Used
 
 | Technology | Purpose |
