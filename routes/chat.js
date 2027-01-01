@@ -28,6 +28,7 @@ router.post("/chat", async (req, res) => {
                 error: "No valid messages received."
             });
         }
+        console.time("Ollama response time"); // Start timing the Ollama API response
 
         //<<+++++++++++++++++++++++++++++++++  Send conversation history to Ollama  ++++++++++++++++++++++++++++++++++>>
         const response = await fetch(
@@ -54,7 +55,8 @@ router.post("/chat", async (req, res) => {
                 })
             }
         );
-        console.timeEnd("Ollama response time");
+        
+        console.timeEnd("Ollama response time"); // End timing the Ollama API response
         
 
         if (!response.ok) {
