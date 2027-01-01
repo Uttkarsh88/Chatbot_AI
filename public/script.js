@@ -5,7 +5,44 @@ const sendBtn = document.getElementById("send-btn");
 const newChatBtn = document.getElementById("new-chat-btn");
 const themeToggle = document.getElementById("theme-toggle");
 
+let conversations = []; // This array will store all conversations, allowing users to switch between them.
+let currentConversationId = null; // This variable will track the ID of the current conversation, enabling users to switch between different conversations.
 let conversationHistory = []; // This array will store the messages exchanged during the current conversation.
+
+// Save all conversations to localStorage
+function saveConversations() {
+    localStorage.setItem(
+        "conversations",
+        JSON.stringify(conversations)
+    );
+}
+// Load conversations from localStorage
+function loadConversations() {
+    const savedConversations = localStorage.getItem("conversations");
+
+    if (savedConversations) {
+        conversations = JSON.parse(savedConversations);
+    }
+}
+
+// Create a new conversation
+function createNewConversation() {
+
+    const newConversation = {
+        id: Date.now(),
+        title: "New Chat",
+        messages: [],
+        createdAt: Date.now()
+    };
+
+    conversations.push(newConversation);
+
+    currentConversationId = newConversation.id;
+
+    conversationHistory = []; //adds the new conversation to the array
+
+    saveConversations(); //saves everything in localStorage
+}
 
 //<<---------------------------- Function to display messages in the chatbox------------------------------------>>
 function addMessage(message, sender) {
@@ -22,7 +59,7 @@ function addMessage(message, sender) {
 
         // Add copy buttons to code blocks
             addCopyButtons(messageDiv);
-            
+
     } else {
         // Keep user messages as plain text
         messageDiv.textContent = message;
@@ -109,14 +146,38 @@ async function sendMessage() {
 
     if (message === "" || sendBtn.disabled) return; //enter key or send button is disabled, do nothing
 
+    // Create a conversation if one doesn't exist
+    if (currentConversationId === null) {
+        createNewConversation();
+    }
+
     // Display user's message
     addMessage(message, "user");
 
-    // Save user's message in conversation history
+    // Save user's message in memory
     conversationHistory.push({
         role: "user",
         content: message
     });
+
+    // Find the current conversation
+    const currentConversation = conversations.find(
+        chat => chat.id === currentConversationId
+    );
+
+    // Save user's message in the conversation
+    currentConversation.messages.push({
+        role: "user",
+        content: message
+    });
+
+    // Set conversation title using the first message
+    if (currentConversation.messages.length === 1) {
+        currentConversation.title = message.substring(0, 30);
+    }
+
+    // Save everything
+    saveConversations();
 
     userInput.value = "";
     sendBtn.disabled = true;
@@ -150,19 +211,31 @@ async function sendMessage() {
             role: "assistant",
             content: data.reply
         });
+        // Save updated conversations
+        saveConversations();
 
     } catch (error) {
         console.error("Error:", error);
 
-        // Remove failed user message from history
+        // Remove failed user message from conversation history
         conversationHistory.pop();
 
-        addMessage(
-            "Sorry, something went wrong. Please try again.",
-            "bot"
+        // Find the current conversation
+        const currentConversation = conversations.find(
+        chat => chat.id === currentConversationId
         );
 
-    } finally {
+        // Remove the failed user message from saved history
+        if (currentConversation) {
+        currentConversation.messages.pop();
+        saveConversations();
+        }
+
+        addMessage(
+        "Sorry, something went wrong. Please try again.",
+        "bot"
+        );
+    }finally {
         removeTypingIndicator(); //removes typing animated dots ...
         sendBtn.disabled = false;
         userInput.focus();
@@ -209,3 +282,9 @@ userInput.addEventListener("keydown", function(event) {
     }
 
 });
+
+
+loadConversations();
+
+console.log(conversations);
+console.log(currentConversationId);
