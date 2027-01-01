@@ -11,7 +11,7 @@ function addMessage(message, sender) {
 
     messageDiv.classList.add("message", sender);
 
-    if (sender === "bot") {
+    if (sender === "bot" && window.marked && window.DOMPurify) { // Check if marked and DOMPurify are loaded
         // Convert Markdown into HTML
         const html = marked.parse(message);
 
@@ -60,7 +60,7 @@ function removeTypingIndicator() {
 async function sendMessage() {
     const message = userInput.value.trim();
 
-    if (message === "") return;
+    if (message === "" || sendBtn.disabled) return; //enter key or send button is disabled, do nothing
 
     // Display user's message
     addMessage(message, "user");
@@ -79,6 +79,7 @@ async function sendMessage() {
 
         const response = await fetch("/api/chat", {
             method: "POST",
+            messages: conversationHistory.slice(-9),
             headers: {
                 "Content-Type": "application/json"
             },
