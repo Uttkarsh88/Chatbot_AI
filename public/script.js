@@ -4,6 +4,7 @@ const userInput = document.getElementById("user-input");
 const sendBtn = document.getElementById("send-btn");
 const newChatBtn = document.getElementById("new-chat-btn");
 const themeToggle = document.getElementById("theme-toggle");
+const conversationList = document.getElementById("conversation-list");
 
 let conversations = []; // This array will store all conversations, allowing users to switch between them.
 let currentConversationId = null; // This variable will track the ID of the current conversation, enabling users to switch between different conversations.
@@ -15,14 +16,39 @@ function saveConversations() {
         "conversations",
         JSON.stringify(conversations)
     );
+    renderConversationList(); // Update the conversation list in the sidebar after saving
 }
+
 // Load conversations from localStorage
 function loadConversations() {
+
     const savedConversations = localStorage.getItem("conversations");
 
     if (savedConversations) {
         conversations = JSON.parse(savedConversations);
     }
+
+    renderConversationList();
+}
+
+// Display saved conversations in the sidebar
+function renderConversationList() {
+
+    // Clear existing conversation list
+    conversationList.innerHTML = "";
+
+    // Display each saved conversation
+    conversations.forEach((chat) => {
+
+        const chatItem = document.createElement("div");
+
+        chatItem.classList.add("history-item");
+
+        chatItem.textContent = chat.title;
+
+        conversationList.appendChild(chatItem);
+
+    });
 }
 
 // Create a new conversation
