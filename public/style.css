@@ -151,3 +151,7 @@ h1 {
         opacity: 1;
     }
 }
+
+.message { overflow-wrap: anywhere; }
+.bot ul, .bot ol { padding-left: 20px; }
+.bot pre { overflow-x: auto; }
