@@ -9,7 +9,7 @@
 /* Main page */
 body {
     font-family: Arial, sans-serif;
-    background-color: #1e1e2f;
+    background-color: #292727;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -155,3 +155,173 @@ h1 {
 .message { overflow-wrap: anywhere; }
 .bot ul, .bot ol { padding-left: 20px; }
 .bot pre { overflow-x: auto; }
+
+#new-chat-btn {
+    background: #5145cd;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+#new-chat-btn:hover {
+    background: #4035ad;
+}
+
+
+/* Dark Theme */
+
+body.dark-mode {
+    background: #121212;
+    color: #ffffff;
+}
+
+body.dark-mode .chat-box {
+    background: #1e1e1e;
+}
+
+body.dark-mode .message.bot {
+    background: #30303b;
+    color: #ffffff;
+}
+
+body.dark-mode .message.user {
+    background: #5145cd;
+    color: #ffffff;
+}
+
+body.dark-mode #user-input {
+    background: #252530;
+    color: #ffffff;
+    border: 1px solid #444;
+}
+
+body.dark-mode .typing-indicator {
+    background: #30303b;
+}
+
+body.dark-mode .typing-indicator span {
+    background: #ffffff;
+}
+
+/* Improved Dark Theme */
+
+body.dark-mode .chat-container {
+    background-color: #1e1e1e;
+}
+
+body.dark-mode .input-area {
+    background-color: #252530;
+    border-top: 1px solid #444;
+}
+
+body.dark-mode #user-input {
+    background-color: #30303b;
+    color: white;
+    border: 1px solid #444;
+}
+
+body.dark-mode #user-input::placeholder {
+    color: #aaa;
+}
+
+body.dark-mode #send-btn {
+    background-color: #5145cd;
+}
+
+body.dark-mode #send-btn:hover {
+    background-color: #4035ad;
+}
+
+#theme-toggle {
+    background: #5151d8;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+#theme-toggle:hover {
+    background: #6868ed;
+}
+
+/* Chat Header */
+.chat-header {
+    background-color: #343454;
+}
+
+.chat-header h1 {
+    background-color: #343454;
+}
+
+/* Header Buttons */
+.header-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    background-color: #343454;
+}
+
+@media (max-width: 480px) {
+    .chat-container {
+        height: 90vh;
+    }
+
+    .header-buttons {
+        flex-wrap: wrap;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    #user-input {
+        min-width: 0;
+    }
+}
+
+/* Code Block Styling */
+
+.bot pre {
+    position: relative;
+    background-color: #15151f;
+    color: #f1f1f1;
+    padding: 40px 15px 15px;
+    margin: 12px 0;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14px;
+}
+
+.bot pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+/* Copy Code Button */
+
+.copy-code-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: #5151d8;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.copy-code-btn:hover {
+    background-color: #6868ed;
+}
